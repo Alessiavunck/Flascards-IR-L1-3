@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>International Relations Flashcards</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; color: #1a1a1a; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  .container { width: 100%; max-width: 640px; }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 0.25rem; }
+  .subtitle { font-size: 13px; color: #888; margin-bottom: 1.5rem; }
+  .deck-tabs { display: flex; gap: 8px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .dtab { font-size: 12px; padding: 5px 14px; border-radius: 99px; border: 1px solid #d0cfc8; background: transparent; color: #666; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .dtab:hover { background: #eeecea; }
+  .dtab.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .progress { font-size: 13px; color: #888; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+  .card-area { perspective: 1000px; width: 100%; height: 280px; cursor: pointer; margin-bottom: 1.25rem; }
+  .card-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.45s ease; }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 14px; border: 1px solid #e0dfd8; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.75rem; background: #fff; }
+  .card-back { transform: rotateY(180deg); }
+  .card-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #aaa; margin-bottom: 0.75rem; }
+  .card-q { font-size: 18px; font-weight: 500; color: #1a1a1a; text-align: center; line-height: 1.5; }
+  .card-a { font-size: 15px; color: #333; text-align: center; line-height: 1.7; }
+  .tag { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 99px; margin-bottom: 0.85rem; font-weight: 600; }
+  .tag-ipe { background: #dbeafe; color: #1e40af; }
+  .tag-con { background: #ede9fe; color: #5b21b6; }
+  .tag-gp { background: #d1fae5; color: #065f46; }
+  .hint { font-size: 12px; color: #bbb; margin-top: 0.85rem; }
+  .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn { padding: 9px 22px; border-radius: 8px; border: 1px solid #d0cfc8; background: #fff; color: #1a1a1a; font-size: 14px; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+  .btn:hover { background: #f0efeb; }
+  .btn-flip { font-weight: 600; background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .btn-flip:hover { background: #333; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>International Relations</h1>
+  <p class="subtitle">Flashcards · Lectures 1–3</p>
+  <div class="deck-tabs" id="deckTabs"></div>
+  <div class="progress"><span id="progLabel"></span><span id="progDeck"></span></div>
+  <div class="card-area" onclick="flipCard()">
+    <div class="card-inner" id="cardInner">
+      <div class="card-face card-front">
+        <div class="tag" id="cardTag"></div>
+        <div class="card-label">question</div>
+        <div class="card-q" id="qText"></div>
+        <div class="hint">click to reveal answer</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-label">answer</div>
+        <div class="card-a" id="aText"></div>
+      </div>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn" onclick="prevCard()">← prev</button>
+    <button class="btn btn-flip" onclick="flipCard()">flip</button>
+    <button class="btn" onclick="nextCard()">next →</button>
+    <button class="btn" onclick="shuffle()">shuffle</button>
+  </div>
+</div>
+<script>
+const ALL = [
+  {deck:"IPE", q:"What are the two key questions IPE asks?", a:"Who gets what in the international system (and how much)? And what is the relationship between politics and economics?"},
+  {deck:"IPE", q:"How does mercantilism view the economy?", a:"As an arena of conflict and power politics, where the state controls and manages economic activity. It is a zero-sum game between states."},
+  {deck:"IPE", q:"What is the 'invisible hand' according to Adam Smith?", a:"When individuals act in their self-interest, the market naturally organises itself to benefit society — without government intervention."},
+  {deck:"IPE", q:"What is Ricardo's 'law of comparative advantage'?", a:"States should specialise in what they produce most efficiently. Free trade and labour specialisation increase global efficiency for everyone."},
+  {deck:"IPE", q:"What distinguishes Marxism from mercantilism and liberalism in IPE?", a:"Marxism focuses on conflict between social classes (bourgeoisie vs proletariat) rather than states or individuals, and sees the state as a 'puppet' of the ruling class."},
+  {deck:"IPE", q:"What is 'surplus value' in Marxist theory?", a:"The gap between what workers produce and what they are paid in wages — the profit appropriated by the capitalist class."},
+  {deck:"IPE", q:"What are the three zones in Wallerstein's World System analysis?", a:"Core (advanced industry, e.g. Western Europe), semi-periphery (buffer zone, e.g. Latin America), and periphery (weak states exploited for raw materials)."},
+  {deck:"IPE", q:"What does Hegemonic Stability Theory (HST) argue?", a:"A stable, open global economy requires a single dominant hegemon willing and able to enforce rules of free trade, stable currencies, and open capital markets."},
+  {deck:"IPE", q:"What is the difference between 'defensive' and 'aggressive' mercantilism (Gilpin)?", a:"Defensive: a state protects its economy without intending to harm others. Aggressive: a state exploits the international economy, perpetuating asymmetric relationships (e.g. colonial powers over colonies)."},
+  {deck:"IPE", q:"What is Keohane's response to Gilpin's question about hegemonic decline?", a:"Even if the hegemon declines, the international institutions it built (e.g. IMF) can sustain the liberal economic order on their own."},
+  {deck:"IPE", q:"What is Robert Cox's 'historical structures' framework?", a:"It combines three elements: material capabilities (technology, resources, military power), ideas (from constructivism), and institutions (from liberal theory)."},
+  {deck:"IPE", q:"In the IPE comparison table, how do the three theories view the nature of economic relations?", a:"Mercantilism: conflictual, zero-sum. Economic liberalism: cooperative, positive-sum. Marxism: conflictual, zero-sum (but between classes, not states)."},
+  {deck:"IPE", q:"What does the 'spiderweb' model of IR represent?", a:"A liberal view where states are not unitary — subnational actors can form relations across and within states, and large international organisations also play a role. Relations are complex, not monolithic."},
+  {deck:"IPE", q:"What triggered the 1970s 'new turn' in IPE?", a:"The collapse of the Bretton Woods system, the 1973 oil crisis, US involvement in Vietnam, and decolonisation — all blurring the line between politics and economics."},
+  {deck:"Constructivism", q:"What is the core claim of constructivism in IR?", a:"That international politics is a social phenomenon — reality is not given, but constituted through actors' interactions, practices, identities, and ideas."},
+  {deck:"Constructivism", q:"What are the four types of ideas in constructivism (Tannenwald)?", a:"Ideologies, normative beliefs (right/wrong), cause-and-effect beliefs, and policy prescriptions (programmatic ideas informing policymaking)."},
+  {deck:"Constructivism", q:"What are Wendt's three 'cultures of anarchy'?", a:"Hobbesian (states as enemies — war of all against all), Lockean (states as rivals — post-Westphalia), and Kantian (states as friends — post-WW2 liberal democracies)."},
+  {deck:"Constructivism", q:"What is the difference between ontology and epistemology?", a:"Ontology is about the nature of the social world (what it is made of). Epistemology is about how we can know it (what is knowable)."},
+  {deck:"Constructivism", q:"What distinguishes conventional constructivism from critical/post-positivist constructivism?", a:"Both share an ontology (social world is constructed), but conventional constructivism uses scientific methods to produce causal claims, while critical constructivism rejects positivist epistemology entirely."},
+  {deck:"Constructivism", q:"What is a key realist critique of constructivism?", a:"Norms exist but are routinely disregarded by powerful states when it suits their interests, and constructivism doesn't adequately deal with uncertainty."},
+  {deck:"Constructivism", q:"What does constructivism mean when it says identities and interests are 'endogenous'?", a:"They are not pre-given from outside (exogenous) but are created through social interaction — embedded within subjects and shaped by relationships."},
+  {deck:"Global Politics", q:"What is 'securitisation' according to the Copenhagen School?", a:"The discursive process through which a policy issue comes to be perceived as an existential security threat, justifying exceptional emergency measures."},
+  {deck:"Global Politics", q:"What is the Copenhagen School's 'securitisation' chain?", a:"Challenging event → securitisation move (speech act) → framing as existential threat → audience acceptance → securitisation achieved."},
+  {deck:"Global Politics", q:"What does the Fourth Debate in IR theory concern?", a:"The divide between positivism (explain and predict using scientific methods, observable facts) and post-positivism (no single truth, knowledge is constructed and not neutral)."},
+  {deck:"Global Politics", q:"What is post-structuralism's critique of mainstream IR theories?", a:"Mainstream theories (e.g. neorealism) are ahistorical, claim objective truth, and tend to justify the status quo rather than imagining alternatives. Empirical theory is a myth."},
+  {deck:"Global Politics", q:"What is Edward Said's concept of Orientalism?", a:"A critique of how Western scholars constructed the image of the 'East' as a mysterious, inferior 'Other' — using binary images to justify Western dominance."},
+  {deck:"Global Politics", q:"What does post-colonialism argue about the international system?", a:"Despite formal equality, substantial hierarchy persists — with Western/Global North states dominating through Eurocentrism and embedded colonial legacies. Knowledge itself needs decolonising."},
+  {deck:"Global Politics", q:"What is the feminist approach to IR?", a:"It uses gender — as a socially constructed, hierarchical analytical category — to make visible how the international system reproduces women's subordination. There is no single feminism but many strands."},
+  {deck:"Global Politics", q:"What is the post-positivist argument that 'knowledge is not neutral'?", a:"When we produce knowledge, we are not objective observers — our knowledge is shaped by power, historical context, and perspective. Knowledge and power are intertwined."},
+  {deck:"Global Politics", q:"What does Ashley's 'poverty of neorealism' argue?", a:"That neorealism leaves no room for change or progress, relying on ahistorical assumptions and presenting a static picture of reality as the only possible one."},
+];
+
+const decks = ["All","IPE","Constructivism","Global Politics"];
+const tagClass = {IPE:"tag-ipe", Constructivism:"tag-con", "Global Politics":"tag-gp"};
+let deck = "All", idx = 0, cards = [...ALL], flipped = false;
+
+function init(){
+  const tabs = document.getElementById("deckTabs");
+  tabs.innerHTML = "";
+  decks.forEach(d=>{
+    const b = document.createElement("button");
+    b.className = "dtab" + (d===deck?" active":"");
+    b.textContent = d==="All"?"All cards":d;
+    b.onclick = ()=>{ deck=d; filterDeck(); renderTabs(); };
+    tabs.appendChild(b);
+  });
+}
+function renderTabs(){ document.querySelectorAll(".dtab").forEach((b,i)=>b.classList.toggle("active",decks[i]===deck)); }
+function filterDeck(){ cards = deck==="All"?[...ALL]:ALL.filter(c=>c.deck===deck); idx=0; showCard(); }
+function showCard(){
+  flipped=false;
+  document.getElementById("cardInner").classList.remove("flipped");
+  const c=cards[idx];
+  document.getElementById("qText").textContent=c.q;
+  document.getElementById("aText").textContent=c.a;
+  const tag=document.getElementById("cardTag");
+  tag.textContent=c.deck; tag.className="tag "+(tagClass[c.deck]||"tag-ipe");
+  document.getElementById("progLabel").textContent=`Card ${idx+1} of ${cards.length}`;
+  document.getElementById("progDeck").textContent=deck==="All"?"all decks":deck;
+}
+function flipCard(){ flipped=!flipped; document.getElementById("cardInner").classList.toggle("flipped",flipped); }
+function nextCard(){ idx=(idx+1)%cards.length; showCard(); }
+function prevCard(){ idx=(idx-1+cards.length)%cards.length; showCard(); }
+function shuffle(){ for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];} idx=0; showCard(); }
+init(); showCard();
+</script>
+</body>
+</html>
